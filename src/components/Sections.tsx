@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useApp } from "@/lib/i18n";
-import { site, skills, process_, faqs, packages } from "@/content/site";
+import { site, skills, process_ } from "@/content/site";
+import { useData } from "@/lib/data";
 import { fmtBDT, fmtUSD, waLink, mailLink, prefill } from "@/lib/utils";
 
 export function SectionHead({ title, sub }: { title: string; sub?: string }) {
@@ -9,7 +10,7 @@ export function SectionHead({ title, sub }: { title: string; sub?: string }) {
 }
 
 export function About() {
-  const { t } = useApp(); const a = site.about;
+  const { t } = useApp(); const { settings: a } = useData();
   return (
     <section id="about" className="section border-t border-line"><div className="container-x grid gap-10 lg:grid-cols-[1fr_1.3fr]">
       <h2 className="h-section">{t("aboutT")}</h2>
@@ -60,6 +61,7 @@ export function Process() {
 
 export function Pricing() {
   const { t } = useApp();
+  const { packages, settings } = useData();
   const msg = (n: string) => `Hello Tamim, I'd like a quote for the ${n} package.`;
   return (
     <section id="pricing" className="section border-t border-line"><div className="container-x">
@@ -69,7 +71,7 @@ export function Pricing() {
           <div key={p.id} className={`card flex flex-col p-6 ${p.highlight ? "border-blue" : ""}`}>
             <h3 className="text-lg font-medium">{p.name}</h3><p className="mt-1 text-sm text-muted">{p.for}</p>
             <p className="mt-5 text-2xl font-semibold">{p.priceBDT ? <>{t("from")} {fmtBDT(p.priceBDT)}</> : t("quoteOnRequest")}</p>
-            {p.priceBDT && <p className="text-xs text-muted">{fmtUSD(p.priceBDT)}</p>}
+            {p.priceBDT && <p className="text-xs text-muted">{fmtUSD(p.priceBDT, settings.usdPerBdt)}</p>}
             <p className="mt-1 text-sm text-muted">{p.timeline}</p>
             <ul className="mt-5 space-y-2 text-sm">{p.includes.map((i) => <li key={i} className="flex gap-2"><span className="text-ok">✓</span>{i}</li>)}</ul>
             <dl className="mt-5 space-y-2 border-t border-line pt-4 text-sm text-muted"><div><dt className="inline font-medium text-ink">Revisions: </dt><dd className="inline">{p.revisions}</dd></div><div><dt className="inline font-medium text-ink">Maintenance: </dt><dd className="inline">{p.maintenance}</dd></div></dl>
@@ -84,7 +86,7 @@ export function Pricing() {
 
 export function Testimonials() {
   const { t } = useApp();
-  const items: { quote: string; name: string; role: string }[] = []; // add real, permitted reviews here
+  const items = useData().testimonials.filter((x) => x.published);
   return (
     <section className="section border-t border-line"><div className="container-x">
       <SectionHead title={t("testimonialsT")} />
@@ -97,6 +99,7 @@ export function Testimonials() {
 
 export function Faq() {
   const { t } = useApp();
+  const { faqs } = useData();
   return (
     <section id="faq" className="section border-t border-line"><div className="container-x grid gap-10 lg:grid-cols-[1fr_1.6fr]">
       <h2 className="h-section">{t("faqT")}</h2>

@@ -20,7 +20,6 @@ export const site = {
     { label: "Upwork", href: "https://www.upwork.com/freelancers/~0101d156995fce03d8" },
   ],
   upwork: "https://www.upwork.com/freelancers/~0101d156995fce03d8",
-  analytics: { umamiId: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || "", umamiSrc: process.env.NEXT_PUBLIC_UMAMI_SRC || "https://cloud.umami.is/script.js" },
   // Set to a label such as "Open to new projects" ONLY when it is accurate. Empty hides the badge.
   availability: "",
   // Editable, NOT a live rate. Update when you quote.

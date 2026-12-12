@@ -23,3 +23,8 @@ export interface Package {
   includes: string[]; revisions: string; maintenance: string; highlight?: boolean;
 }
 export interface Faq { q: string; a: string }
+export interface Testimonial { quote: string; name: string; role: string; published: boolean }
+export interface Settings {
+  availability: string; email: string; whatsapp: string; cvUrl: string; profileImage: string; usdPerBdt: number; upwork: string;
+  intro: string; philosophy: string; approach: string; goals: string; interests: string[]; social: { label: string; href: string }[];
+}

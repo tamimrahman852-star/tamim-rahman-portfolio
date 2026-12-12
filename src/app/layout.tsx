@@ -4,6 +4,8 @@ import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/Header";
+import { DataProvider } from "@/lib/data";
+import { Tracker } from "@/components/Tracker";
 import { Footer } from "@/components/Footer";
 import { site } from "@/content/site";
 
@@ -25,11 +27,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" data-theme="dark" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}` }} />
-        {site.analytics.umamiId && <script defer src={site.analytics.umamiSrc} data-website-id={site.analytics.umamiId} />}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body>
-        <Providers><Header /><main id="main">{children}</main><Footer /></Providers>
+        <Providers><DataProvider><Tracker /><Header /><main id="main">{children}</main><Footer /></DataProvider></Providers>
       </body>
     </html>
   );

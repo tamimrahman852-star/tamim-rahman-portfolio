@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { services } from "@/content/services";
 import type { Service } from "@/content/types";
 import { site } from "@/content/site";
 import { useApp, type Key } from "@/lib/i18n";
+import { useData } from "@/lib/data";
 import { track } from "@/lib/analytics";
 import { fmtBDT, fmtUSD, prefill } from "@/lib/utils";
 import { SectionHead } from "./Sections";
@@ -12,8 +12,8 @@ const groups = ["All", "Web", "Mobile & Bots", "Data & AI", "Design & Growth", "
 const tone = { available: "text-ok border-ok/40", limited: "text-warn border-warn/40", soon: "text-muted" } as const;
 
 function Price({ s }: { s: Service }) {
-  const { t } = useApp();
-  return s.priceBDT ? <span>{t("from")} {fmtBDT(s.priceBDT)} <span className="text-xs text-muted">({fmtUSD(s.priceBDT)})</span></span> : <span>{t("quoteOnRequest")}</span>;
+  const { t } = useApp(); const { settings } = useData();
+  return s.priceBDT ? <span>{t("from")} {fmtBDT(s.priceBDT)} <span className="text-xs text-muted">({fmtUSD(s.priceBDT, settings.usdPerBdt)})</span></span> : <span>{t("quoteOnRequest")}</span>;
 }
 
 function Modal({ s, onClose }: { s: Service; onClose: () => void }) {
@@ -40,6 +40,7 @@ function Modal({ s, onClose }: { s: Service; onClose: () => void }) {
 
 export function Services() {
   const { t } = useApp();
+  const { services } = useData();
   const [g, setG] = useState<(typeof groups)[number]>("All");
   const [open, setOpen] = useState<Service | null>(null);
   const list = services.filter((s) => g === "All" || s.group === g);

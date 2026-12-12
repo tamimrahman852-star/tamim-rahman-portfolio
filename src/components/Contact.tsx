@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/lib/i18n";
 import { site } from "@/content/site";
 import { track } from "@/lib/analytics";
+import { useData } from "@/lib/data";
+import { sbEnabled, sbRest } from "@/lib/supabase";
 import { mailLink, waLink, type Prefill } from "@/lib/utils";
 import { SectionHead } from "./Sections";
 
@@ -14,13 +16,14 @@ const empty: F = { name: "", email: "", whatsapp: "", company: "", projectType: 
 
 export function Contact() {
   const { t } = useApp();
+  const { settings } = useData();
   const [f, setF] = useState<F>(empty);
   const [err, setErr] = useState<Partial<Record<keyof F, string>>>({});
   const [state, setState] = useState<"idle" | "sending" | "ok" | "fail">("idle");
   const [copied, setCopied] = useState(false);
   const last = useRef(0);
-  const hasBackend = !!(site.contact.formEndpoint || site.contact.web3formsKey);
-  const hasFallback = !!(site.contact.email || site.contact.whatsapp);
+  const hasBackend = !!(sbEnabled || site.contact.formEndpoint || site.contact.web3formsKey);
+  const hasFallback = !!(settings.email || settings.whatsapp);
 
   useEffect(() => {
     const h = (e: Event) => { const d = (e as CustomEvent<Prefill>).detail; setF((p) => ({ ...p, message: d.message ?? p.message, projectType: types.includes(d.projectType ?? "") ? (d.projectType as string) : d.projectType ? "Other" : p.projectType })); };
@@ -48,7 +51,8 @@ export function Contact() {
     try {
       const payload = { _subject: `New project enquiry from ${f.name}`, _template: "table", _honey: "", name: f.name, email: f.email, whatsapp: f.whatsapp, company: f.company, project_type: f.projectType, budget: f.budget, deadline: f.deadline, message: f.message, reference_links: f.links };
       let res: Response;
-      if (site.contact.formEndpoint) res = await fetch(site.contact.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
+      if (sbEnabled) res = await sbRest("messages", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ name: f.name.trim(), email: f.email.trim(), whatsapp: f.whatsapp.trim() || null, company: f.company.trim() || null, project_type: f.projectType, budget: f.budget, deadline: f.deadline || null, message: f.message.trim(), reference_links: f.links.trim() || null }) });
+      else if (site.contact.formEndpoint) res = await fetch(site.contact.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
       else res = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ access_key: site.contact.web3formsKey, subject: `New project enquiry from ${f.name}`, ...payload }) });
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json().catch(() => ({} as { success?: string | boolean; message?: string }));
@@ -56,7 +60,7 @@ export function Contact() {
       setState("ok"); track("form_submitted", { type: f.projectType }); setF(empty);
     } catch { setState("fail"); track("form_failed"); }
   }
-  const copyEmail = async () => { try { await navigator.clipboard.writeText(site.contact.email); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {} };
+  const copyEmail = async () => { try { await navigator.clipboard.writeText(settings.email); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {} };
   const Err = ({ k }: { k: keyof F }) => err[k] ? <p id={`${k}-e`} className="mt-1 text-xs text-warn" role="alert">{err[k]}</p> : null;
   const a = (k: keyof F) => ({ "aria-invalid": !!err[k], "aria-describedby": err[k] ? `${k}-e` : undefined });
 
@@ -65,10 +69,10 @@ export function Contact() {
       <div>
         <SectionHead title={t("contactT")} sub="Tell me what you want to build. I reply with questions or a rough estimate." />
         <div className="flex flex-col items-start gap-3">
-          <a className="btn-primary" target="_blank" rel="noopener noreferrer" href={site.upwork} onClick={() => track("click_upwork", { place: "contact" })}>Hire me on Upwork</a>
-          {site.contact.whatsapp && <a className="btn-ghost" onClick={() => track("click_whatsapp")} target="_blank" rel="noopener noreferrer" href={waLink("Hello Tamim, I'd like to discuss a project.")}>{t("whatsapp")}</a>}
-          {site.contact.email && <><a className="btn-ghost" onClick={() => track("click_email")} href={mailLink("Project enquiry")}>{t("emailMe")}: {site.contact.email}</a><button className="btn-ghost" onClick={copyEmail}>{copied ? t("copied") : t("copyEmail")}</button></>}
-          {!hasFallback && <p className="card p-4 text-sm text-muted">Direct email and WhatsApp are not configured on this site yet. Use the form{hasBackend ? "" : " (once a form backend is configured)"} or message via <a className="underline" href={site.social[1].href} target="_blank" rel="noopener noreferrer">Telegram</a> or <a className="underline" href={site.social[0].href} target="_blank" rel="noopener noreferrer">GitHub</a>.</p>}
+          <a className="btn-primary" target="_blank" rel="noopener noreferrer" href={settings.upwork} onClick={() => track("click_upwork", { place: "contact" })}>Hire me on Upwork</a>
+          {settings.whatsapp && <a className="btn-ghost" onClick={() => track("click_whatsapp")} target="_blank" rel="noopener noreferrer" href={waLink("Hello Tamim, I'd like to discuss a project.", settings.whatsapp)}>{t("whatsapp")}</a>}
+          {settings.email && <><a className="btn-ghost" onClick={() => track("click_email")} href={mailLink("Project enquiry", "", settings.email)}>{t("emailMe")}: {settings.email}</a><button className="btn-ghost" onClick={copyEmail}>{copied ? t("copied") : t("copyEmail")}</button></>}
+          {!hasFallback && <p className="card p-4 text-sm text-muted">Direct email and WhatsApp are not configured on this site yet. Use the form{hasBackend ? "" : " (once a form backend is configured)"} or message via <a className="underline" href={settings.social.find((s) => s.label.startsWith("Telegram"))?.href ?? settings.upwork} target="_blank" rel="noopener noreferrer">Telegram</a> or <a className="underline" href={settings.social.find((s) => s.label === "GitHub")?.href ?? settings.upwork} target="_blank" rel="noopener noreferrer">GitHub</a>.</p>}
         </div>
       </div>
       <form onSubmit={submit} noValidate className="card grid gap-4 p-5 sm:grid-cols-2 sm:p-7" aria-label="Project enquiry form">
@@ -88,8 +92,8 @@ export function Contact() {
             <div className="rounded-xl border border-line bg-bg p-4 text-sm text-muted">
               <p>This form has no backend configured, so it cannot send messages by itself. Send your details by:</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {site.contact.email ? <a className="btn-primary" href={mailLink(`Project enquiry from ${f.name || "website"}`, summary())} onClick={(e) => { if (!validate()) e.preventDefault(); }}>Send by email</a> : null}
-                {site.contact.whatsapp ? <a className="btn-ghost" target="_blank" rel="noopener noreferrer" href={waLink(summary())} onClick={(e) => { if (!validate()) e.preventDefault(); }}>Send on WhatsApp</a> : null}
+                {settings.email ? <a className="btn-primary" href={mailLink(`Project enquiry from ${f.name || "website"}`, summary(), settings.email)} onClick={(e) => { if (!validate()) e.preventDefault(); }}>Send by email</a> : null}
+                {settings.whatsapp ? <a className="btn-ghost" target="_blank" rel="noopener noreferrer" href={waLink(summary(), settings.whatsapp)} onClick={(e) => { if (!validate()) e.preventDefault(); }}>Send on WhatsApp</a> : null}
                 {!hasFallback && <span>No email or WhatsApp is configured yet. See the README to enable the form.</span>}
               </div>
             </div>

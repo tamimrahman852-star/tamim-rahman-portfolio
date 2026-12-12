@@ -32,8 +32,21 @@ The form never fakes success. Configure ONE of:
 Without either, the form shows email/WhatsApp buttons (needs `NEXT_PUBLIC_CONTACT_EMAIL` / `NEXT_PUBLIC_WHATSAPP_NUMBER`). Spam protection: honeypot field + 30 s client throttle; add your provider's captcha/rate limiting for stronger protection.
 On GitHub: Settings → Secrets and variables → Actions → **Variables** → add the `NEXT_PUBLIC_*` values (these are public by design; never put secrets in them).
 
-## Visitor analytics
-Set `NEXT_PUBLIC_UMAMI_WEBSITE_ID` (Umami Cloud, free, cookie-free). You then see visitors, countries, pages, devices and custom events (`cta_hire_me`, `click_upwork`, `click_whatsapp`, `click_email`, `service_opened`, `quote_requested`, `case_study_opened`, `form_submitted`) in your Umami dashboard. Nothing is tracked until the ID is set.
+## Backend: Supabase (free) — admin panel, inbox, uploads, visitor reports
+The site works without a backend (built-in content, email/WhatsApp contact). Connecting Supabase adds:
+- `/admin/` — secure login, **Dashboard** (visitors, online now, page views, top pages, what visitors clicked, referrers, devices, time zones), **Messages** inbox (read, reply by email/WhatsApp, notes, status), **Content** editor (projects, services, blog, FAQ, packages, testimonials, profile/contact), **Media** uploads (images, CV PDF).
+- Contact form submissions saved to your database.
+
+Setup (about 10 minutes):
+1. Create a free project at supabase.com.
+2. SQL Editor → paste all of `supabase/schema.sql` → Run.
+3. Authentication → Users → **Add user** (your email + a strong password, auto-confirm). Then Authentication → Sign In / Providers → turn **off** "Allow new users to sign up".
+4. SQL Editor → run: `insert into public.admins (user_id) select id from auth.users where email = 'YOUR_EMAIL';`
+5. Project Settings → API: copy the **Project URL** and the **anon public key** (public by design; Row Level Security protects data. Never put the `service_role` key in the website).
+6. GitHub repo → Settings → Secrets and variables → Actions → **Variables**: add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, then re-run the workflows.
+7. Open `/admin/` and sign in.
+
+Security model: all authorization is enforced by Postgres Row Level Security (visitors can only INSERT messages/visit events and READ public content; only users listed in `admins` can read messages/visits or write content/uploads). Visitors can insert events, so a determined attacker could spam them: enable Supabase CAPTCHA/rate limits if that happens. Admin edits appear on the live site at runtime; the built-in content remains the SEO-friendly fallback in the static HTML.
 
 ## Deploy
 - **GitHub Pages**: Settings → Pages → Source: *GitHub Actions*. Workflow: `.github/workflows/pages.yml`.

@@ -8,7 +8,7 @@ export default function Privacy() {
         <h2>What I collect</h2><p>Only what you submit through the contact form: name, email, optional WhatsApp number, company, project details and links. If you contact me by email or WhatsApp, I see the details you send there.</p>
         <h2>How it is used</h2><p>To reply to your enquiry and prepare a proposal. I do not sell your information or add you to marketing lists without asking.</p>
         <h2>Storage and sharing</h2><p>Form submissions pass through the third-party form service FormSubmit (formsubmit.co) and are delivered to the owner's email. Details are shared with other parties only when needed to handle your enquiry or when the law requires it.</p>
-        <h2>Local storage and analytics</h2><p>The site stores your theme and language choice in your browser. If analytics is enabled, it uses Umami, a privacy-friendly tool that counts visits, pages viewed, country and button clicks without cookies and without tracking you across other sites or storing personal profiles. The site does not use advertising cookies.</p>
+        <h2>Local storage and analytics</h2><p>The site stores your theme and language choice in your browser. It also records basic, anonymous visit statistics in the site owner's own database: a random visitor ID kept in your browser, pages viewed, button clicks, referring website, device type, browser language and time zone. IP addresses are not stored, no advertising cookies are used and nothing is shared with advertisers. If your browser sends a Do Not Track signal, no statistics are recorded.</p>
         <h2>Your choices</h2><p>You can ask me to delete or correct the information you sent by contacting me through the channels on this site.</p>
       </div></div>
   );
