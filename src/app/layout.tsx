@@ -1,0 +1,36 @@
+import type { Metadata, Viewport } from "next";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
+import "./globals.css";
+import { Providers } from "@/components/Providers";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { site } from "@/content/site";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: { default: `${site.name} | Independent Full-Stack Developer, Bangladesh`, template: `%s | ${site.name}` },
+  description: site.description,
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: site.name, title: `${site.name} | Independent Developer`, description: site.description, url: site.url },
+  twitter: { card: "summary", title: site.name, description: site.description },
+  robots: { index: true, follow: true },
+};
+export const viewport: Viewport = { themeColor: "#080c18", width: "device-width", initialScale: 1 };
+
+const jsonLd = { "@context": "https://schema.org", "@type": "Person", name: site.name, jobTitle: "Independent Full-Stack Developer", email: `mailto:${site.contact.email}`, knowsAbout: ["Web development", "Android apps", "Telegram bots", "Automation"], url: site.url, address: { "@type": "PostalAddress", addressCountry: "BD" }, sameAs: site.social.map((s) => s.href) };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" data-theme="dark" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}` }} />
+        {site.analytics.umamiId && <script defer src={site.analytics.umamiSrc} data-website-id={site.analytics.umamiId} />}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      </head>
+      <body>
+        <Providers><Header /><main id="main">{children}</main><Footer /></Providers>
+      </body>
+    </html>
+  );
+}

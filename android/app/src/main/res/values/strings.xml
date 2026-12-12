@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tamim Rahman</string>
+    <string name="title_activity_main">Tamim Rahman</string>
+    <string name="package_name">com.tamimrahman.portfolio</string>
+    <string name="custom_url_scheme">com.tamimrahman.portfolio</string>
+</resources>

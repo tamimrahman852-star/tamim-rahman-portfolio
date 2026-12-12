@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+android/.gradle
+android/build
+android/app/build
+android/local.properties
+android/.idea
+android/captures
