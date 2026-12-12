@@ -23,6 +23,8 @@ npm run build                # static site in ./out
 ```
 
 ## Contact form (honest by design)
+**Default backend: FormSubmit.co (free, no account).** Submissions are emailed to tamimrahman852@gmail.com. One-time activation: submit the form once yourself, open the activation email from FormSubmit in your Gmail (check Spam) and click confirm. Until then the form shows the "could not be sent" message with email/WhatsApp fallback, never a fake success. After activation you can switch to the private random alias FormSubmit emails you and set it in `NEXT_PUBLIC_FORM_ENDPOINT` to hide your address from the endpoint URL.
+
 The form never fakes success. Configure ONE of:
 - `NEXT_PUBLIC_FORM_ENDPOINT` — e.g. a Formspree endpoint, or
 - `NEXT_PUBLIC_WEB3FORMS_KEY` — a Web3Forms access key.

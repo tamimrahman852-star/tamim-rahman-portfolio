@@ -46,11 +46,13 @@ export function Contact() {
     if (Date.now() - last.current < 30000) { setState("fail"); return; }
     last.current = Date.now(); setState("sending");
     try {
-      const payload = { name: f.name, email: f.email, whatsapp: f.whatsapp, company: f.company, project_type: f.projectType, budget: f.budget, deadline: f.deadline, message: f.message, reference_links: f.links };
+      const payload = { _subject: `New project enquiry from ${f.name}`, _template: "table", _honey: "", name: f.name, email: f.email, whatsapp: f.whatsapp, company: f.company, project_type: f.projectType, budget: f.budget, deadline: f.deadline, message: f.message, reference_links: f.links };
       let res: Response;
       if (site.contact.formEndpoint) res = await fetch(site.contact.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
       else res = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ access_key: site.contact.web3formsKey, subject: `New project enquiry from ${f.name}`, ...payload }) });
       if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json().catch(() => ({} as { success?: string | boolean; message?: string }));
+      if (data.success === false || data.success === "false" || /activat/i.test(String(data.message || ""))) throw new Error("backend not ready");
       setState("ok"); track("form_submitted", { type: f.projectType }); setF(empty);
     } catch { setState("fail"); track("form_failed"); }
   }

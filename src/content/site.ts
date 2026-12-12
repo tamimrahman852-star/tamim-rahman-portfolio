@@ -9,7 +9,8 @@ export const site = {
   contact: {
     email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "tamimrahman852@gmail.com",
     whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8801762324527").replace(/\D/g, ""),
-    formEndpoint: process.env.NEXT_PUBLIC_FORM_ENDPOINT || "",
+    // Free backend: FormSubmit.co forwards submissions to this email (needs one-time activation, see README).
+    formEndpoint: process.env.NEXT_PUBLIC_FORM_ENDPOINT || "https://formsubmit.co/ajax/tamimrahman852@gmail.com",
     web3formsKey: process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "",
     cvUrl: process.env.NEXT_PUBLIC_CV_URL || "",
   },
