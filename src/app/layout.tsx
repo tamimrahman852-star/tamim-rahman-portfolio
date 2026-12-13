@@ -17,10 +17,13 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: site.name, title: `${site.name} | Independent Developer`, description: site.description, url: site.url },
   twitter: { card: "summary", title: site.name, description: site.description },
   robots: { index: true, follow: true },
+  verification: { google: "fRZh8QQBiwjVd9LFy6s_wmKWcETsK4wJfEaCBo-dVaw" },
+  keywords: ["Tamim Rahman", "Tamim Rahman developer", "Bangladesh full-stack developer", "Telegram bot developer", "Flutter developer Bangladesh", "BoostGram", "UniTask", "Homeosphere", "Veylora"],
+  authors: [{ name: "Tamim Rahman", url: site.url }],
 };
 export const viewport: Viewport = { themeColor: "#080c18", width: "device-width", initialScale: 1 };
 
-const jsonLd = { "@context": "https://schema.org", "@type": "Person", name: site.name, jobTitle: "Independent Full-Stack Developer", email: `mailto:${site.contact.email}`, knowsAbout: ["Web development", "Android apps", "Telegram bots", "Automation"], url: site.url, address: { "@type": "PostalAddress", addressCountry: "BD" }, sameAs: site.social.map((s) => s.href) };
+const jsonLd = { "@context": "https://schema.org", "@type": "Person", alternateName: ["Tamim Rahman Developer", "tamimrahman852-star"], description: site.description, name: site.name, jobTitle: "Independent Full-Stack Developer", email: `mailto:${site.contact.email}`, knowsAbout: ["Web development", "Android apps", "Telegram bots", "Automation"], url: site.url, address: { "@type": "PostalAddress", addressCountry: "BD" }, sameAs: site.social.map((s) => s.href) };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
