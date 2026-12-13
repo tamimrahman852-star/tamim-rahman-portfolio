@@ -27,7 +27,8 @@ jobs:
           jq -n --arg e "$ADMIN_EMAIL" --arg p "$ADMIN_PASSWORD" '{email:$e,password:$p}' | curl -sS -o /dev/null -w "signup HTTP %{http_code}\n" -X POST "https://$REF.supabase.co/auth/v1/signup" -H "apikey: $PUB_KEY" -H "Content-Type: application/json" --data @-
           sql "update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()) where email = '$ADMIN_EMAIL';" >/dev/null
           sql "insert into public.admins (user_id) select id from auth.users where email = '$ADMIN_EMAIL' on conflict do nothing;" | head -c 200; echo
-          sql "select count(*) as admins from public.admins;"; echo
+          res=$(sql "select count(*)::int as admins from public.admins;"); echo "$res"
+          echo "$res" | grep -q '"admins":[1-9]' || { echo "Admin user was NOT created"; exit 1; }
       - name: Turn off public sign-ups
         run: |
           curl -sS -o /dev/null -w "disable signup HTTP %{http_code}\n" -X PATCH "https://api.supabase.com/v1/projects/$REF/config/auth" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"disable_signup":true}'

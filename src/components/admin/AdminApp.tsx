@@ -8,6 +8,7 @@ import { Messages } from "./Messages";
 import { ContentEditor } from "./ContentEditor";
 import { Media } from "./Media";
 
+const ADMIN_EMAIL = "tamimrahman852@gmail.com"; // only this account can open the admin panel
 const tabs = ["Dashboard", "Messages", "Content", "Media"] as const;
 
 export function AdminApp() {
@@ -25,6 +26,7 @@ export function AdminApp() {
   }, []);
   useEffect(() => {
     if (!session) { setIsAdmin(null); return; }
+    if (session.user.email?.toLowerCase() !== ADMIN_EMAIL) { setIsAdmin(false); return; }
     supa.from("admins").select("user_id").maybeSingle().then(({ data }) => { setIsAdmin(!!data); if (data) try { localStorage.setItem("notrack", "1"); } catch {} });
   }, [session]);
 
@@ -47,7 +49,7 @@ export function AdminApp() {
       </form></div>
   );
   if (isAdmin === null) return <div className={wrap}><p className="text-muted">Checking access...</p></div>;
-  if (!isAdmin) return <div className={wrap}><h1 className="h-section mb-3">No access</h1><p className="card p-6 text-muted">This account is not listed as an admin. Add it with the SQL line at the bottom of <code>supabase/schema.sql</code>.</p><button className="btn-ghost mt-4" onClick={() => supa.auth.signOut()}>Sign out</button></div>;
+  if (!isAdmin) return <div className={wrap}><h1 className="h-section mb-3">No access</h1><p className="card p-6 text-muted">This account is not allowed to use the admin panel. Only the site owner can.</p><button className="btn-ghost mt-4" onClick={() => supa.auth.signOut()}>Sign out</button></div>;
 
   return (
     <div className="container-x pt-24 pb-20 sm:pt-28">
