@@ -46,7 +46,7 @@ export function Hero() {
         </div>
         <aside className="card glass p-5 sm:p-6" aria-label={t("buildBoard")}>
           <div className="flex items-center gap-4">
-            {settings.profileImage ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={settings.profileImage} alt="Portrait of Tamim Rahman" width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl object-cover" /> : <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-xl font-semibold text-white" style={{ background: "linear-gradient(135deg, rgb(var(--blue)), rgb(var(--violet)))" }} role="img" aria-label="Profile image placeholder for Tamim Rahman">TR</div>}
+            {settings.profileImage ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={settings.profileImage} alt="Portrait of Tamim Rahman" width={80} height={80} className="h-20 w-20 shrink-0 rounded-2xl object-cover object-top" /> : <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl text-xl font-semibold text-white" style={{ background: "linear-gradient(135deg, rgb(var(--blue)), rgb(var(--violet)))" }} role="img" aria-label="Profile image placeholder for Tamim Rahman">TR</div>}
             <div><p className="font-medium">{site.name}</p><p className="text-sm text-muted">{site.location}</p></div>
           </div>
           <h2 className="mt-6 text-sm font-medium text-muted">{t("buildBoard")}</h2>

@@ -8,7 +8,7 @@ import type { Faq, Package, Post, Project, Service, Settings, Testimonial } from
 import { sbEnabled, sbRest } from "./supabase";
 
 export const defaultSettings: Settings = {
-  availability: site.availability, email: site.contact.email, whatsapp: site.contact.whatsapp, cvUrl: site.contact.cvUrl, profileImage: "",
+  availability: site.availability, email: site.contact.email, whatsapp: site.contact.whatsapp, cvUrl: site.contact.cvUrl, profileImage: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/tamim.jpg`,
   usdPerBdt: site.usdPerBdt, upwork: site.upwork, intro: site.about.intro, philosophy: site.about.philosophy, approach: site.about.approach,
   goals: site.about.goals, interests: site.about.interests, social: site.social,
 };
